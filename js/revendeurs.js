@@ -124,7 +124,7 @@
     }
     const adresse = adresseComplete(r);
     const mapsQuery = encodeURIComponent(adresse);
-    document.title = `${r.nom} - ${r.ville} | Revendeur Nautea Piscine`;
+    document.title = `${r.nom} - ${r.villeAffichee || r.ville} | Revendeur Nautea Piscine`;
     document.querySelector('meta[name="description"]')?.setAttribute('content', `${r.nom}, revendeur Nautea Piscine à ${r.ville} : adresse, plan d'accès et contact.`);
 
     const aCompleter = (champ) => `<span class="italic text-nautea-deep/60">${champ} à compléter</span>`;
@@ -160,7 +160,6 @@
           <div class="rounded overflow-hidden shadow-xl shadow-nautea-deep/15">
             ${visuel(r, 'w-full aspect-[4/3]')}
           </div>
-          <div>
           <div class="bg-white rounded shadow-xl shadow-nautea-deep/10 border-t-4 border-nautea-teal p-6 md:p-8">
             ${r.logo ? `<img src="${esc(r.logo)}" alt="Logo ${esc(r.nom)}" class="h-24 w-auto max-w-full mx-auto mb-6">` : ''}
             <h2 class="text-2xl font-bold text-nautea-deep mb-4">Coordonnées</h2>
@@ -170,8 +169,7 @@
               ${r.telephone ? `<a href="${telHref(r.telephone)}" class="flex-1 inline-flex items-center justify-center gap-2 bg-nautea-lagoon hover:bg-nautea-deep text-white font-semibold px-5 py-3 rounded transition-colors">${icon('phone', 'w-4 h-4')} Appeler</a>` : ''}
               <a href="https://www.google.com/maps/dir/?api=1&destination=${mapsQuery}" target="_blank" rel="noopener noreferrer" class="flex-1 inline-flex items-center justify-center gap-2 border-2 border-nautea-teal text-nautea-lagoon hover:bg-nautea-aqua font-semibold px-5 py-3 rounded transition-colors">${icon('route', 'w-4 h-4')} Itinéraire</a>
             </div>
-          </div>
-          <button type="button" data-modal-open="modal-particulier" class="mt-4 w-full inline-flex items-center justify-center gap-2 bg-nautea-deep hover:bg-nautea-lagoon text-white text-lg font-semibold px-5 py-4 rounded shadow-lg shadow-nautea-deep/20 transition-colors">Demander un devis →</button>
+            <button type="button" data-modal-open="modal-particulier" class="mt-3 w-full inline-flex items-center justify-center gap-2 bg-nautea-deep hover:bg-nautea-lagoon text-white font-semibold px-5 py-3 rounded transition-colors">Demander un devis →</button>
           </div>
         </div>
       </section>

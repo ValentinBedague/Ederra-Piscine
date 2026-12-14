@@ -50,7 +50,7 @@ function construireEmail(type, def, data, revendeur) {
 
   const qui = `${data.prenom} ${data.nom}`;
   const sujet = revendeur
-    ? `${def.titre} – ${revendeur.ville} – ${qui}`
+    ? `${def.titre} – ${revendeur.villeAffichee || revendeur.ville} – ${qui}`
     : `${def.titre} – ${qui}${type === 'revendeur' ? ` (${data.societe})` : ''}`;
 
   const html = `<!doctype html><html><body style="margin:0;padding:24px;background:#D4EDED;font-family:Arial,Helvetica,sans-serif;color:#03354A">
