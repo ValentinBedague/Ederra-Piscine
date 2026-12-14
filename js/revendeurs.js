@@ -34,7 +34,7 @@
 
   // Photo de la devanture, ou visuel turquoise par défaut
   const visuel = (r, cls) => r.photo
-    ? `<img src="${esc(r.photo)}" alt="Devanture de ${esc(r.nom)} à ${esc(r.ville)}" class="${cls} object-cover">`
+    ? `<img src="${esc(r.photo)}" alt="${esc(r.photoAlt || `Devanture de ${r.nom} à ${r.ville}`)}" class="${cls} object-cover">`
     : `<div class="${cls} bg-water flex flex-col items-center justify-center gap-2 text-white/85">${icon('store', 'w-12 h-12')}<span class="text-sm font-medium tracking-wide">Photo de la devanture à venir</span></div>`;
 
   const badgeExemple = (r) => r.exemple
@@ -54,7 +54,7 @@
           </div>
         </div>
         <div class="p-6 flex flex-col flex-grow">
-          <p class="text-nautea-teal text-sm font-semibold uppercase tracking-wide">${esc(r.ville)}</p>
+          <p class="text-nautea-teal text-sm font-semibold uppercase tracking-wide">${esc(r.villeAffichee || r.ville)}</p>
           <h2 class="text-xl font-bold text-nautea-deep mt-1 mb-4">${esc(r.nom)}</h2>
           <ul class="space-y-2 text-sm text-nautea-deep/80 mb-6">
             <li class="flex items-start gap-2 text-nautea-teal">${icon('pin', 'w-4 h-4 mt-0.5')}<span class="text-nautea-deep/80">${r.adresse ? esc(r.adresse) + '<br>' : ''}${esc(villeComplete(r))}</span></li>
@@ -77,6 +77,42 @@
         <span class="w-10 h-10 rounded-full bg-nautea-aqua text-nautea-lagoon flex items-center justify-center">${icon(ic)}</span>
         <div><p class="text-xs font-semibold uppercase tracking-wider text-nautea-teal">${label}</p><div class="text-nautea-deep mt-0.5">${contenu}</div></div>
       </li>`;
+  }
+
+  // Galerie facultative (r.galerie) : vignettes, agrandies au clic dans une visionneuse
+  function galerie(r) {
+    const photos = (r.galerie || []).filter((p) => p && p.src);
+    if (!photos.length) return '';
+    return `
+          <h2 class="text-3xl md:text-4xl font-bold text-nautea-teal mb-6">Galerie photos</h2>
+          <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 mb-12 md:mb-16">
+            ${photos.map((p, i) => `
+            <button type="button" data-galerie-photo="${i}" aria-label="Agrandir la photo ${i + 1}" class="group block aspect-square rounded overflow-hidden shadow-lg shadow-nautea-deep/15 cursor-zoom-in">
+              <img src="${esc(p.src)}" alt="${esc(p.alt || `Photo ${i + 1} - ${r.nom}`)}" loading="lazy" decoding="async" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+            </button>`).join('')}
+          </div>
+          <dialog data-galerie-visionneuse class="bg-transparent p-0 max-w-[95vw] max-h-[95vh] backdrop:bg-nautea-deep/80">
+            <img src="" alt="" class="block max-w-[95vw] max-h-[90vh] w-auto h-auto rounded shadow-2xl cursor-zoom-out">
+          </dialog>`;
+  }
+
+  function initGalerie(root) {
+    const visionneuse = root.querySelector('[data-galerie-visionneuse]');
+    if (!visionneuse || !visionneuse.showModal) return;
+    const vignettes = [...root.querySelectorAll('[data-galerie-photo] img')];
+    const grande = visionneuse.querySelector('img');
+    let courante = 0;
+    const montrer = (i) => {
+      courante = (i + vignettes.length) % vignettes.length;
+      grande.src = vignettes[courante].src;
+      grande.alt = vignettes[courante].alt;
+    };
+    vignettes.forEach((v, i) => v.parentElement.addEventListener('click', () => { montrer(i); visionneuse.showModal(); }));
+    visionneuse.addEventListener('click', () => visionneuse.close()); // clic n'importe où (ou Échap) : fermer
+    visionneuse.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') montrer(courante + 1);
+      if (e.key === 'ArrowLeft') montrer(courante - 1);
+    });
   }
 
   function initFiche(root) {
@@ -115,7 +151,7 @@
             ${badgeExemple(r)}
           </div>
           <h1 class="text-4xl md:text-5xl font-bold mt-2 text-shadow-hero">${esc(r.nom)}</h1>
-          <p class="text-xl md:text-2xl text-white/90 font-light mt-2">${esc(r.ville)}</p>
+          <p class="text-xl md:text-2xl text-white/90 font-light mt-2">${esc(r.villeAffichee || r.ville)}</p>
         </div>
       </section>
 
@@ -125,6 +161,7 @@
             ${visuel(r, 'w-full aspect-[4/3]')}
           </div>
           <div class="bg-white rounded shadow-xl shadow-nautea-deep/10 border-t-4 border-nautea-teal p-6 md:p-8">
+            ${r.logo ? `<img src="${esc(r.logo)}" alt="Logo ${esc(r.nom)}" class="h-24 w-auto max-w-full mx-auto mb-6">` : ''}
             <h2 class="text-2xl font-bold text-nautea-deep mb-4">Coordonnées</h2>
             ${r.situation ? `<p class="text-nautea-deep/80 leading-relaxed mb-6 pl-4 border-l-4 border-nautea-aqua">${esc(r.situation)}</p>` : ''}
             <ul class="space-y-5">${coords}</ul>
@@ -138,6 +175,7 @@
 
       <section class="pb-16 md:pb-24">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          ${galerie(r)}
           <h2 class="text-3xl md:text-4xl font-bold text-nautea-teal mb-6">Plan d'accès</h2>
           <div class="rounded overflow-hidden shadow-xl shadow-nautea-deep/15 border-4 border-white">
             <iframe src="https://www.google.com/maps?q=${mapsQuery}&output=embed" title="Plan d'accès - ${esc(r.nom)}, ${esc(r.ville)}" class="w-full h-[320px] md:h-[440px] block" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
@@ -151,6 +189,7 @@
           </div>
         </div>
       </section>`;
+    initGalerie(root);
   }
 
   document.addEventListener('DOMContentLoaded', () => {
