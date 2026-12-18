@@ -11,9 +11,10 @@
     gtag('js', new Date());
   </script>
   <!-- Fin Google Tag Manager -->
-  <meta name="description" content="Fiche revendeur Nautea Piscine : adresse, plan d'accès et contact.">
-  <title>Revendeur - Nautea Piscine</title>
-  <meta name="robots" content="noindex, follow">
+  <!-- Gabarit des fiches revendeurs : server.js remplace les {{…}} pour chaque revendeur (/revendeurs/<slug>) -->
+  <meta name="description" content="{{description}}">
+  <title>{{titre}}</title>
+{{seo}}
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -50,12 +51,7 @@
   </header>
 
   <main class="flex-grow" data-page-revendeur>
-    <div data-fiche></div>
-    <section data-introuvable class="hidden pt-40 pb-24 text-center px-4">
-      <h1 class="text-3xl md:text-4xl font-bold text-nautea-teal">Revendeur introuvable</h1>
-      <p class="text-nautea-deep/80 text-lg mt-3">Ce revendeur n'existe pas ou n'est plus référencé.</p>
-      <a href="/revendeurs" class="inline-flex items-center gap-2 mt-8 bg-nautea-lagoon hover:bg-nautea-deep text-white font-semibold px-8 py-4 rounded transition-colors">← Voir tous les revendeurs</a>
-    </section>
+    <div data-fiche>{{fiche}}</div>
   </main>
 
   <!-- Modal Particulier -->
@@ -66,13 +62,13 @@
         <div class="flex items-center justify-between mb-6">
           <div>
             <h2 class="text-2xl font-bold text-nautea-deep">Demande de devis</h2>
-            <p data-modal-revendeur class="text-sm text-nautea-teal font-medium mt-1"></p>
+            <p data-modal-revendeur class="text-sm text-nautea-teal font-medium mt-1">{{ville}}</p>
           </div>
           <button type="button" data-modal-close aria-label="Fermer" class="p-2 text-nautea-deep hover:text-nautea-teal rounded">✕</button>
         </div>
         <form data-modal-form data-form-type="devis-revendeur" class="space-y-5">
           <div class="hidden" aria-hidden="true"><label>Ne pas remplir <input type="text" name="site_web" tabindex="-1" autocomplete="off"></label></div>
-          <input type="hidden" name="revendeur" value="">
+          <input type="hidden" name="revendeur" value="{{slug}}">
           <div class="grid grid-cols-2 gap-4">
             <div>
               <label for="part-prenom" class="block text-sm font-medium text-nautea-deep mb-2">Prénom *</label>

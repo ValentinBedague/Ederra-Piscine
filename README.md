@@ -10,7 +10,7 @@ hébergé sur **Railway**. Le serveur sert directement les fichiers (le CSS comp
 ├── prestations.html      # Nos Prestations
 ├── contact.html          # Contact + formulaires Particulier / Revendeur
 ├── revendeurs.html       # Liste des revendeurs
-├── revendeur.html        # Fiche revendeur (/revendeur#identifiant, non indexée)
+├── revendeur.html        # Gabarit des fiches revendeurs, rempli par server.js (/revendeurs/<slug>, indexées)
 ├── mentions-legales.html # Mentions légales (infos [entre crochets] à fournir par le client)
 ├── confidentialite.html  # Politique de confidentialité (idem)
 ├── 404.html              # Page introuvable (vraie erreur 404)

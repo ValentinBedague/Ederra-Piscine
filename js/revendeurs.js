@@ -1,6 +1,8 @@
-// Nautea Piscine - Pages "Nos revendeurs" (liste) et "revendeur" (fiche), générées depuis js/revendeurs-data.js
+// Nautea Piscine - Pages "Nos revendeurs" (liste) et fiches revendeurs, générées depuis js/revendeurs-data.js
+// Chargé par le navigateur (liste, galerie) et par server.js, qui génère chaque fiche à l'adresse /revendeurs/<slug>.
 (() => {
-  const REVENDEURS = window.NAUTEA_REVENDEURS || [];
+  const NAVIGATEUR = typeof window !== 'undefined';
+  const REVENDEURS = NAVIGATEUR ? (window.NAUTEA_REVENDEURS || []) : require('./revendeurs-data.js');
 
   const DEPARTEMENTS = {
     '09': 'Ariège', '11': 'Aude', '12': 'Aveyron', '16': 'Charente', '17': 'Charente-Maritime',
@@ -18,7 +20,8 @@
   const adresseComplete = (r) => [r.adresse, villeComplete(r), 'France'].filter(Boolean).join(', ');
   const telHref = (t) => 'tel:' + String(t).replace(/[^\d+]/g, '');
   const siteHref = (s) => (/^https?:\/\//.test(s) ? s : 'https://' + s);
-  const ficheUrl = (r) => `/revendeur#${encodeURIComponent(r.slug)}`;
+  const ficheUrl = (r) => `/revendeurs/${encodeURIComponent(r.slug)}`;
+  const villeMiseEnAvant = (r) => r.villeAffichee || r.ville;
 
   const ICONS = {
     pin: '<path d="M12 21s-7-6.2-7-11a7 7 0 1 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>',
@@ -115,17 +118,21 @@
     });
   }
 
-  function initFiche(root) {
-    const slug = decodeURIComponent(location.hash.slice(1));
-    const r = REVENDEURS.find((x) => x.slug === slug);
-    if (!r) {
-      root.querySelector('[data-introuvable]').classList.remove('hidden');
-      return;
-    }
+  // Texte de présentation facultatif (r.presentation), sous la photo
+  function presentation(r) {
+    const paragraphes = String(r.presentation || '').split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean);
+    if (!paragraphes.length) return '';
+    return `
+            <div class="mt-8 md:mt-10">
+              ${r.presentationTitre ? `<h2 class="text-2xl md:text-3xl font-bold text-nautea-teal mb-4">${esc(r.presentationTitre)}</h2>` : ''}
+              ${paragraphes.map((p) => `<p class="text-nautea-deep/80 text-lg leading-relaxed mb-4">${esc(p)}</p>`).join('')}
+            </div>`;
+  }
+
+  // Contenu complet d'une fiche (inséré par server.js dans revendeur.html)
+  function ficheHtml(r) {
     const adresse = adresseComplete(r);
     const mapsQuery = encodeURIComponent(adresse);
-    document.title = `${r.nom} - ${r.villeAffichee || r.ville} | Revendeur Nautea Piscine`;
-    document.querySelector('meta[name="description"]')?.setAttribute('content', `${r.nom}, revendeur Nautea Piscine à ${r.ville} : adresse, plan d'accès et contact.`);
 
     const aCompleter = (champ) => `<span class="italic text-nautea-deep/60">${champ} à compléter</span>`;
     const coords = [
@@ -136,13 +143,7 @@
       r.horaires && ligne('clock', 'Horaires', esc(r.horaires).replace(/\n/g, '<br>')),
     ].filter(Boolean).join('');
 
-    // Modale "Demande de devis" de la fiche : identifiant du revendeur (l'API retrouve son email)
-    const champRevendeur = document.querySelector('#modal-particulier [name="revendeur"]');
-    if (champRevendeur) champRevendeur.value = r.slug;
-    const mention = document.querySelector('#modal-particulier [data-modal-revendeur]');
-    if (mention) mention.textContent = r.ville;
-
-    root.querySelector('[data-fiche]').innerHTML = `
+    return `
       <section class="pt-20 md:pt-28 bg-water">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 md:py-14 text-white">
           <a href="/revendeurs" class="inline-flex items-center gap-2 text-white/80 hover:text-white text-sm font-medium transition-colors">← Tous les revendeurs</a>
@@ -157,8 +158,11 @@
 
       <section class="py-12 md:py-16 bg-gradient-to-b from-nautea-aqua to-white">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-[1.4fr_1fr] gap-8 lg:gap-10 items-start">
-          <div class="rounded overflow-hidden shadow-xl shadow-nautea-deep/15">
-            ${visuel(r, 'w-full aspect-[4/3]')}
+          <div>
+            <div class="rounded overflow-hidden shadow-xl shadow-nautea-deep/15">
+              ${visuel(r, 'w-full aspect-[4/3]')}
+            </div>
+            ${presentation(r)}
           </div>
           <div class="bg-white rounded shadow-xl shadow-nautea-deep/10 border-t-4 border-nautea-teal p-6 md:p-8">
             ${r.logo ? `<img src="${esc(r.logo)}" alt="Logo ${esc(r.nom)}" class="h-24 w-auto max-w-full mx-auto mb-6">` : ''}
@@ -190,13 +194,18 @@
           </div>
         </div>
       </section>`;
-    initGalerie(root);
+  }
+
+  // Côté serveur : server.js n'utilise que la génération de la fiche
+  if (!NAVIGATEUR) {
+    module.exports = { ficheHtml, ficheUrl, villeMiseEnAvant, siteHref, esc };
+    return;
   }
 
   document.addEventListener('DOMContentLoaded', () => {
     const liste = document.querySelector('[data-page-revendeurs]');
     const fiche = document.querySelector('[data-page-revendeur]');
     if (liste) initListe(liste);
-    if (fiche) { initFiche(fiche); window.addEventListener('hashchange', () => location.reload()); }
+    if (fiche) initGalerie(fiche);
   });
 })();

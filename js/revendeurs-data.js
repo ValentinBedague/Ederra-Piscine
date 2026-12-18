@@ -2,7 +2,10 @@
 //
 // Pour ajouter un revendeur : copier un bloc { ... }, puis remplir les champs.
 //   slug       identifiant unique utilisé dans l'adresse de sa page (minuscules, tirets, sans accents)
-//              ex. 'piscines-dupont-bayonne' -> /revendeur#piscines-dupont-bayonne
+//              ex. 'piscines-dupont-bayonne' -> /revendeurs/piscines-dupont-bayonne
+//              Ne plus le changer une fois la page en ligne (ou lister l'ancien dans anciensSlugs : il sera redirigé)
+//   presentationTitre, presentation  titre et texte de présentation affichés sous la photo (facultatif, mais utile
+//              au référencement ; séparer les paragraphes par une ligne vide)
 //   photo      photo de la devanture ou d'une réalisation, à déposer dans images/revendeurs/ (laisser '' = visuel par défaut)
 //   photoAlt   description de la photo (facultatif ; par défaut 'Devanture de … à …')
 //   logo       logo du revendeur, affiché sur sa fiche (facultatif)
@@ -15,7 +18,8 @@
 //   exemple    true = fiche de démonstration (badge "Exemple") — à supprimer pour les vrais revendeurs
 const NAUTEA_REVENDEURS = [
   {
-    slug: 'terra-pixine-beuste',
+    slug: 'terra-pixine-pau',
+    anciensSlugs: ['terra-pixine-beuste'],
     nom: 'Terra-Pixine',
     adresse: '6 rue des Pêcheurs',
     codePostal: '64800',
@@ -26,6 +30,10 @@ const NAUTEA_REVENDEURS = [
     site: 'www.terrapixine.com',
     horaires: '',
     situation: '',
+    presentationTitre: 'Votre piscine Nautea près de Pau',
+    presentation: `Terra-Pixine est le revendeur Nautea Piscine du secteur de Pau. Installée à Beuste, l'entreprise vous accompagne dans votre projet de piscine en béton armé à structure en blocs polystyrène, selon la formule qui vous convient : Kit Autonome, Kit Accompagné ou Prête-à-Plonger.
+
+Vous avez un projet ? Contactez Terra-Pixine par téléphone ou demandez votre devis en ligne : votre demande lui est transmise directement.`,
     photo: '/images/revendeurs/terra-pixine-beuste.webp',
     photoAlt: 'Piscine réalisée par Terra-Pixine, avec plage en moquette de marbre',
     logo: '/images/revendeurs/terra-pixine-logo.webp',
